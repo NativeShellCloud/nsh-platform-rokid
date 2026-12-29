@@ -19,7 +19,7 @@ rustup target add wasm32-unknown-unknown
 npm install -g @yodaos-pkg/aix-cli           # Rokid 的 AIX CLI：检查、预览、打包、安装
 
 cd my-app
-nsh add github:JetSquirrel/nsh-platform-rokid
+nsh add github:NativeShellCloud/nsh-platform-rokid
 
 nsh package --target rokid --out dist        # 生成 AIUI 项目；加 --aix 同时打成 .aix
 nsh run --target rokid                       # 构建并在 aix preview 中打开
