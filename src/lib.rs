@@ -211,11 +211,8 @@ impl<M: Measure + 'static> Runtime<M> {
             ui_sets,
             ..EngineConfig::new(App::Rust(root))
         };
-        let engine = LocalEngine::start(
-            config,
-            RokidTextEngine::new(measure),
-            Sink(outbox.clone()),
-        )?;
+        let engine =
+            LocalEngine::start(config, RokidTextEngine::new(measure), Sink(outbox.clone()))?;
         let control = engine.control();
         Some(Runtime {
             engine,
