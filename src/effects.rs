@@ -179,11 +179,21 @@ fn gradient(g: &Gradient) -> String {
             if right { "right" } else { "left" }
         ),
         GradientKind::Radial { circle, size, x, y } => {
+            let explicit;
             let size = match size {
                 GradientSize::ClosestSide => "closest-side",
                 GradientSize::ClosestCorner => "closest-corner",
                 GradientSize::FarthestSide => "farthest-side",
                 GradientSize::FarthestCorner => "farthest-corner",
+                // CSS takes one length for a circle and two for an ellipse.
+                GradientSize::Radii { x, y } => {
+                    explicit = if circle {
+                        origin(x)
+                    } else {
+                        format!("{} {}", origin(x), origin(y))
+                    };
+                    &explicit
+                }
             };
             format!(
                 "{repeating}radial-gradient({} {size} at {}% {}%, {stops})",
@@ -255,4 +265,29 @@ fn kebab(name: &str) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nsh_core::geometry::{Percentage, px};
+
+    #[test]
+    fn a_radial_gradient_with_radii_of_its_own() {
+        let css = |circle, x, y| {
+            gradient(&Gradient {
+                kind: GradientKind::Radial {
+                    circle,
+                    size: GradientSize::Radii { x, y },
+                    x: Percentage(0.5),
+                    y: Percentage(0.25),
+                },
+                stops: Vec::new(),
+                repeating: false,
+            })
+        };
+        let (forty, half) = (px(40.).into(), relative(0.5));
+        assert!(css(true, forty, forty).starts_with("radial-gradient(circle 40px at 50% 25%"));
+        assert!(css(false, forty, half).starts_with("radial-gradient(ellipse 40px 50% at 50% 25%"));
+    }
 }
