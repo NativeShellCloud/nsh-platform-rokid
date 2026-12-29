@@ -84,10 +84,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> anyhow::Result<Options> {
             "--device" => options.device = true,
             "--depth" => {
                 let n = value(&arg)?;
-                options.depth = Some(
-                    n.parse()
-                        .with_context(|| format!("--depth {n}: not a number"))?,
-                )
+                options.depth = Some(n.parse().with_context(|| format!("--depth {n}: not a number"))?)
             }
             // `nsh package`'s release flag: packages are release builds here.
             "--release" => {}
@@ -127,12 +124,7 @@ fn run(options: anyhow::Result<Options>) -> anyhow::Result<()> {
             println!("✓ wrote the AIUI project to {}", out.display());
             if options.aix {
                 let file = out.with_extension("aix");
-                aix(&[
-                    OsString::from("pack"),
-                    out.clone().into(),
-                    "-o".into(),
-                    file.clone().into(),
-                ])?;
+                aix(&[OsString::from("pack"), out.clone().into(), "-o".into(), file.clone().into()])?;
                 println!("✓ packed {}", file.display());
             } else {
                 println!("  preview it with `aix preview {}`", out.display());
@@ -243,19 +235,15 @@ fn which(name: &str) -> Option<PathBuf> {
 
 /// Runs `aix` with `args`.
 fn aix(args: &[OsString]) -> anyhow::Result<()> {
-    let cli = which("aix")
-        .context("the Rokid AIX CLI is not on PATH: npm install -g @yodaos-pkg/aix-cli")?;
+    let cli = which("aix").context(
+        "the Rokid AIX CLI is not on PATH: npm install -g @yodaos-pkg/aix-cli",
+    )?;
     let status = Command::new(&cli)
         .args(args)
         .status()
         .with_context(|| format!("running {}", cli.display()))?;
     if !status.success() {
-        bail!(
-            "aix {} failed",
-            args.first()
-                .map(|a| a.to_string_lossy())
-                .unwrap_or_default()
-        );
+        bail!("aix {} failed", args.first().map(|a| a.to_string_lossy()).unwrap_or_default());
     }
     Ok(())
 }
@@ -270,10 +258,7 @@ mod tests {
 
     #[test]
     fn nsh_s_arguments() {
-        let options = parse(args(
-            "-v package examples/counter --out dist --aix --depth 8",
-        ))
-        .unwrap();
+        let options = parse(args("-v package examples/counter --out dist --aix --depth 8")).unwrap();
         assert_eq!(
             options,
             Options {

@@ -18,7 +18,10 @@ const RUNTIME: &[(&str, &str)] = &[
         include_str!("../../runtime/nsh/nsh-rokid.js"),
     ),
     ("nsh/tree.js", include_str!("../../runtime/nsh/tree.js")),
-    ("nsh/canvas.js", include_str!("../../runtime/nsh/canvas.js")),
+    (
+        "nsh/canvas.js",
+        include_str!("../../runtime/nsh/canvas.js"),
+    ),
     (
         "pages/index/index.js",
         include_str!("../../runtime/pages/index/index.js"),
@@ -92,11 +95,7 @@ pub(crate) fn template(depth: usize) -> String {
     let var = |level: usize| format!("n{level}");
     for level in 0..depth {
         let x = var(level);
-        let parent = if level == 0 {
-            "v".to_owned()
-        } else {
-            var(level - 1)
-        };
+        let parent = if level == 0 { "v".to_owned() } else { var(level - 1) };
         let pad = "  ".repeat(level + 1);
         // The parent's scroll offset, when it is a scroll view scrolled.
         let (dx, dy) = if level == 0 {
